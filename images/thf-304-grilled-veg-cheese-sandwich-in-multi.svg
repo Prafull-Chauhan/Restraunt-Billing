@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" width="400" height="250">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FEF3C7"/>
+      <stop offset="100%" stop-color="#FDE68A"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="48%" r="48%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="250" fill="url(#bg)"/>
+  <circle cx="200" cy="122" r="105" fill="url(#glow)"/>
+  <circle cx="355" cy="36" r="64" fill="#B45309" opacity="0.09"/>
+  <circle cx="42" cy="218" r="56" fill="#B45309" opacity="0.09"/>
+  <g transform="translate(200, 130) scale(1.18) translate(-200, -118)">
+    
+        <ellipse cx="200" cy="148" rx="74" ry="12" fill="rgba(0,0,0,0.08)"/>
+        <polygon points="134,132 200,74 266,132" fill="#B45309"/>
+        <polygon points="146,128 200,82 254,128" fill="#FEF3C7"/>
+        <rect x="148" y="114" width="104" height="8" rx="4" fill="#22C55E"/>
+        <rect x="144" y="122" width="112" height="9" rx="4" fill="#F59E0B"/>
+        
+  </g>
+</svg>

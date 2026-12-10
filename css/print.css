@@ -1,0 +1,83 @@
+@charset "UTF-8";
+/* ==========================================================================
+   PRINT SPECIFICATION ENGINE (Targeted for 80mm Thermal / THF Haldwani Bills)
+   ========================================================================== */
+@media print {
+  /* Hide the rest of the web application */
+  body * {
+    visibility: hidden;
+  }
+
+  .printable-bill-wrapper,
+  .printable-bill-wrapper * {
+    visibility: visible;
+  }
+
+  .printable-bill-wrapper {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 80mm;
+    margin: 0;
+    padding: 10px;
+    font-family: 'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace;
+    color: #000;
+    background: #FFF;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  .print-center {
+    text-align: center;
+  }
+
+  .print-brand-title {
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 0.02em;
+  }
+
+  .print-divider {
+    border-top: 1px dashed #000;
+    margin: 8px 0;
+  }
+
+  .print-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0;
+    table-layout: fixed;
+  }
+
+  .print-table th, 
+  .print-table td {
+    padding: 3px 2px;
+    vertical-align: top;
+    word-wrap: break-word;
+  }
+
+  .print-table th:first-child,
+  .print-table td:first-child {
+    width: 52%;
+  }
+
+  .print-table th {
+    border-bottom: 1px dashed #000;
+  }
+
+  .text-right {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .print-total-row {
+    font-weight: bold;
+    font-size: 13px;
+  }
+
+  .print-footer {
+    text-align: center;
+    font-size: 10px;
+    margin-top: 12px;
+  }
+}

@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <title>Restaurant OS – Enterprise Management & POS System</title>
+  
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  
+  <!-- Font Awesome CDN for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <!-- Chart.js CDN for lightweight, robust analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Modular CSS Files -->
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+  <link rel="stylesheet" href="css/print.css" media="print" />
+</head>
+<body class="light-theme">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Mobile Sidebar Backdrop Overlay -->
+  <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+  <!-- AUTHENTICATION SCREEN -->
+  <section id="auth-screen" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="brand-badge">
+          <i class="fa-solid fa-utensils"></i>
+        </div>
+        <h2>Restaurant OS</h2>
+        <p class="text-muted">Enterprise Cloud Management & Billing</p>
+      </div>
+
+      <div class="demo-role-selector">
+        <label for="demo-role-quickselect" class="form-label">Quick Demo Account Loader</label>
+        <select id="demo-role-quickselect" class="form-control">
+          <option value="" disabled selected>-- Select a Demo Role --</option>
+          <option value="superadmin">Super Admin (Platform Owner)</option>
+          <option value="owner">Restaurant Owner (Full Access)</option>
+          <option value="manager">Branch Manager (Store Operations)</option>
+          <option value="cashier">Cashier (POS & Billing)</option>
+          <option value="kitchen">Kitchen Staff (KDS Display)</option>
+        </select>
+      </div>
+
+      <form id="login-form" class="auth-form" novalidate>
+        <div class="form-group">
+          <label for="login-email">Email Address</label>
+          <div class="input-icon-wrapper">
+            <i class="fa-regular fa-envelope input-icon"></i>
+            <input type="email" id="login-email" class="form-control" placeholder="name@restaurant.com" required />
+          </div>
+          <span class="field-error" id="email-error"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <div class="input-icon-wrapper">
+            <i class="fa-solid fa-lock input-icon"></i>
+            <input type="password" id="login-password" class="form-control" placeholder="••••••••" required />
+            <button type="button" id="toggle-password-visibility" class="password-toggle-btn" aria-label="Toggle password visibility">
+              <i class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+          <span class="field-error" id="password-error"></span>
+        </div>
+
+        <div class="form-options">
+          <label class="checkbox-container">
+            <input type="checkbox" id="remember-me" />
+            <span class="checkmark"></span>
+            Remember my session
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Sign In to Dashboard</button>
+      </form>
+
+      <div class="auth-disclaimer">
+        <small><i class="fa-solid fa-shield-halved"></i> Demonstration Client. Credentials evaluated in mock runtime.</small>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN SYSTEM SHELL (Hidden until logged in) -->
+  <div id="app-shell" class="app-shell hidden">
+    
+    <!-- SIDEBAR -->
+    <aside id="app-sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-brand">
+          <i class="fa-solid fa-utensils brand-icon"></i>
+          <span class="brand-text">Restaurant OS</span>
+        </div>
+        <button id="sidebar-close-btn" class="sidebar-close-mobile" aria-label="Close Sidebar">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="sidebar-current-branch">
+        <i class="fa-solid fa-location-dot"></i>
+        <div class="branch-meta">
+          <span class="branch-label">Active Branch</span>
+          <span class="branch-value" id="current-active-branch-name">Downtown Flagship</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <div class="nav-section-title" data-nav-group="OVERVIEW">OVERVIEW</div>
+        <a href="#dashboard" class="nav-item active" data-page="dashboard" data-roles="superadmin,owner,manager,cashier,kitchen">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span>Dashboard</span>
+        </a>
+
+        <div class="nav-section-title" data-nav-group="RESTAURANT">RESTAURANT</div>
+        <a href="#pos" class="nav-item" data-page="pos" data-roles="superadmin,owner,manager,cashier">
+          <i class="fa-solid fa-cash-register"></i>
+          <span>POS Billing</span>
+        </a>
+        <a href="#orders" class="nav-item" data-page="orders" data-roles="superadmin,owner,manager,cashier">
+          <i class="fa-solid fa-receipt"></i>
+          <span>Orders</span>
+        </a>
+        <a href="#kitchen" class="nav-item" data-page="kitchen" data-roles="superadmin,owner,manager,kitchen">
+          <i class="fa-solid fa-fire-burner"></i>
+          <span>Kitchen Display</span>
+        </a>
+        <a href="#menu" class="nav-item" data-page="menu" data-roles="superadmin,owner,manager">
+          <i class="fa-solid fa-book-open"></i>
+          <span>Menu Management</span>
+        </a>
+
+        <div class="nav-section-title" data-nav-group="MANAGEMENT">MANAGEMENT</div>
+        <a href="#inventory" class="nav-item" data-page="inventory" data-roles="superadmin,owner,manager">
+          <i class="fa-solid fa-boxes-stacked"></i>
+          <span>Inventory</span>
+        </a>
+        <a href="#employees" class="nav-item" data-page="employees" data-roles="superadmin,owner,manager">
+          <i class="fa-solid fa-users"></i>
+          <span>Employees</span>
+        </a>
+        <a href="#customers" class="nav-item" data-page="customers" data-roles="superadmin,owner,manager,cashier">
+          <i class="fa-solid fa-address-book"></i>
+          <span>Customers</span>
+        </a>
+
+        <div class="nav-section-title" data-nav-group="BUSINESS">BUSINESS</div>
+        <a href="#branches" class="nav-item" data-page="branches" data-roles="superadmin,owner">
+          <i class="fa-solid fa-shop"></i>
+          <span>Branches</span>
+        </a>
+        <a href="#reports" class="nav-item" data-page="reports" data-roles="superadmin,owner,manager">
+          <i class="fa-solid fa-chart-line"></i>
+          <span>Reports & Analytics</span>
+        </a>
+        <a href="#subscriptions" class="nav-item" data-page="subscriptions" data-roles="superadmin,owner">
+          <i class="fa-solid fa-crown"></i>
+          <span>Subscriptions</span>
+        </a>
+
+        <div class="nav-section-title" data-nav-group="SYSTEM">SYSTEM</div>
+        <a href="#settings" class="nav-item" data-page="settings" data-roles="superadmin,owner,manager">
+          <i class="fa-solid fa-sliders"></i>
+          <span>Settings</span>
+        </a>
+        <a href="#invoices" class="nav-item" data-page="invoices" data-roles="superadmin,owner,manager,cashier">
+          <i class="fa-solid fa-file-invoice-dollar"></i>
+          <span>Invoices History</span>
+        </a>
+        <button type="button" id="sidebar-logout-btn" class="nav-item logout-nav-item">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Sign Out</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="app-version">Version 1.0.0-DEMO</div>
+      </div>
+    </aside>
+
+    <!-- MAIN BODY -->
+    <div class="main-wrapper">
+      
+      <!-- TOP NAVIGATION -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="sidebar-toggle-btn" class="icon-button" aria-label="Toggle Sidebar">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="global-search-wrapper">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input type="text" id="global-search-input" placeholder="Search orders, dishes, customers..." />
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button id="theme-toggle-btn" class="icon-button" title="Toggle Light/Dark Theme">
+            <i class="fa-solid fa-moon"></i>
+          </button>
+
+          <!-- Notification Wrapper -->
+          <div class="dropdown-wrapper">
+            <button id="notification-btn" class="icon-button notification-trigger" aria-label="Notifications">
+              <i class="fa-regular fa-bell"></i>
+              <span class="notification-badge" id="notification-count">2</span>
+            </button>
+            <div id="notification-panel" class="dropdown-panel notification-panel hidden">
+              <div class="dropdown-header">
+                <h6>System Notifications</h6>
+                <button type="button" id="clear-notifications" class="text-btn">Clear All</button>
+              </div>
+              <ul class="notification-list" id="notification-list">
+                <li class="notification-item unread">
+                  <i class="fa-solid fa-triangle-exclamation text-warning"></i>
+                  <div class="notification-content">
+                    <p class="notification-text">Ingredient <strong>Fresh Salmon</strong> is below 3kg safety threshold.</p>
+                    <span class="notification-time">10 mins ago</span>
+                  </div>
+                </li>
+                <li class="notification-item unread">
+                  <i class="fa-solid fa-circle-check text-success"></i>
+                  <div class="notification-content">
+                    <p class="notification-text">Batch bill generation sync completed successfully.</p>
+                    <span class="notification-time">45 mins ago</span>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- User Profile Dropdown -->
+          <div class="dropdown-wrapper">
+            <button id="profile-btn" class="profile-pill">
+              <div class="avatar" id="current-user-avatar">AD</div>
+              <div class="profile-meta hide-mobile">
+                <span class="profile-name" id="current-user-name">Administrator</span>
+                <span class="profile-role" id="current-user-role">Super Admin</span>
+              </div>
+              <i class="fa-solid fa-angle-down profile-chevron"></i>
+            </button>
+            <div id="profile-panel" class="dropdown-panel profile-panel hidden">
+              <div class="dropdown-profile-info">
+                <p class="fw-bold" id="dropdown-user-fullname">System Administrator</p>
+                <small class="text-muted" id="dropdown-user-email">admin@restaurantos.demo</small>
+              </div>
+              <hr class="divider" />
+              <a href="#settings" class="dropdown-link" id="profile-go-settings"><i class="fa-solid fa-gear"></i> System Settings</a>
+              <button type="button" id="dropdown-logout-btn" class="dropdown-link text-danger w-100 text-left">
+                <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- DYNAMIC CONTENT VIEWPORT -->
+      <main id="main-viewport" class="viewport">
+        <!-- VIEW: DASHBOARD -->
+        <section id="view-dashboard" class="content-view active"></section>
+
+        <!-- VIEW: POS BILLING -->
+        <section id="view-pos" class="content-view">
+          <div class="pos-layout">
+            <div class="pos-catalog-panel">
+              <div class="pos-filter-bar">
+                <div class="pos-search-box">
+                  <i class="fa-solid fa-magnifying-glass"></i>
+                  <input type="text" id="pos-search-input" placeholder="Search menu item or barcode..." />
+                </div>
+                <div class="pos-type-toggle">
+                  <button class="pos-type-btn active" data-order-type="DINE_IN"><i class="fa-solid fa-utensils"></i> Dine-In</button>
+                  <button class="pos-type-btn" data-order-type="TAKEAWAY"><i class="fa-solid fa-bag-shopping"></i> Takeaway</button>
+                  <button class="pos-type-btn" data-order-type="DELIVERY"><i class="fa-solid fa-truck"></i> Delivery</button>
+                </div>
+              </div>
+
+              <div class="pos-selectors-row">
+                <div class="form-group mb-0">
+                  <label for="pos-table-select"><i class="fa-solid fa-chair"></i> Table:</label>
+                  <select id="pos-table-select" class="form-control select-sm">
+                    <option value="T-01">Table 01 (Main Dining)</option>
+                    <option value="T-02">Table 02 (Main Dining)</option>
+                    <option value="T-03">Table 03 (Balcony)</option>
+                    <option value="T-04">Table 04 (VIP Booth)</option>
+                    <option value="T-05">Table 05 (VIP Booth)</option>
+                  </select>
+                </div>
+                <div class="form-group mb-0">
+                  <label for="pos-customer-select"><i class="fa-regular fa-user"></i> Customer:</label>
+                  <select id="pos-customer-select" class="form-control select-sm"></select>
+                </div>
+              </div>
+
+              <div class="category-pills" id="pos-category-pills"></div>
+              <div class="pos-grid" id="pos-product-grid"></div>
+            </div>
+
+            <div class="pos-cart-panel">
+              <div class="cart-header">
+                <div>
+                  <h5>Current Ticket</h5>
+                  <span class="text-muted" id="cart-order-type-display">Dine-In • Table 01</span>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-danger" id="btn-clear-cart" title="Clear ticket">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </div>
+
+              <div class="cart-items-list" id="cart-items-container">
+                <div class="empty-cart-state">
+                  <i class="fa-solid fa-basket-shopping"></i>
+                  <p>Order cart is empty</p>
+                  <small class="text-muted">Select dishes from the menu to populate this ticket.</small>
+                </div>
+              </div>
+
+              <div class="cart-calculation-block">
+                <div class="calc-row">
+                  <span>Subtotal</span>
+                  <span id="pos-subtotal">$0.00</span>
+                </div>
+                <div class="calc-row">
+                  <span class="d-flex align-center">
+                    Discount
+                    <input type="number" id="pos-discount-input" min="0" max="100" value="0" class="mini-number-input" /> %
+                  </span>
+                  <span id="pos-discount-amount">-$0.00</span>
+                </div>
+                <div class="calc-row">
+                  <span>Tax (<span id="pos-tax-rate-label">8.5%</span> demo)</span>
+                  <span id="pos-tax-amount">$0.00</span>
+                </div>
+                <hr class="calc-divider" />
+                <div class="calc-row grand-total-row">
+                  <span>Total Amount</span>
+                  <span id="pos-grand-total">$0.00</span>
+                </div>
+              </div>
+
+              <div class="cart-actions-grid">
+                <button type="button" class="btn btn-secondary" id="btn-hold-order">
+                  <i class="fa-regular fa-clock"></i> Hold Order
+                </button>
+                <button type="button" class="btn btn-success" id="btn-checkout-modal-trigger">
+                  <i class="fa-solid fa-check"></i> Collect Payment
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: ORDERS MANAGEMENT -->
+        <section id="view-orders" class="content-view">
+          <div class="view-header">
+            <div>
+              <h3>Order Ledger</h3>
+              <p class="text-muted">Real-time status tracking and historical order records</p>
+            </div>
+            <div class="view-actions">
+              <input type="text" id="order-search-input" class="form-control" placeholder="Search Order ID, Table, Customer..." />
+              <select id="order-filter-status" class="form-control">
+                <option value="ALL">All Statuses</option>
+                <option value="PENDING">Pending</option>
+                <option value="PREPARING">Preparing</option>
+                <option value="READY">Ready</option>
+                <option value="COMPLETED">Completed</option>
+                <option value="CANCELLED">Cancelled</option>
+              </select>
+            </div>
+          </div>
+          <div class="orders-card-grid" id="orders-cards-grid"></div>
+        </section>
+
+        <!-- VIEW: KITCHEN DISPLAY SYSTEM (KDS) -->
+        <section id="view-kitchen" class="content-view">
+          <div class="view-header">
+            <div>
+              <h3>Kitchen Display System (KDS)</h3>
+              <p class="text-muted">Live queue for kitchen line prep & order handoff</p>
+            </div>
+            <div class="kds-legend">
+              <span class="badge badge-warning">Pending Prep</span>
+              <span class="badge badge-info">Cooking</span>
+              <span class="badge badge-success">Ready for Runner</span>
+            </div>
+          </div>
+          <div class="kds-grid" id="kds-cards-container"></div>
+        </section>
+
+        <!-- VIEW: MENU MANAGEMENT -->
+        <section id="view-menu" class="content-view">
+          <div class="view-header">
+            <div>
+              <h3>Menu & Recipe Catalog</h3>
+              <p class="text-muted">Configure dishes, pricing, food tags, and real-time availability</p>
+            </div>
+            <div class="view-actions">
+              <button class="btn btn-outline-primary" id="btn-add-category"><i class="fa-solid fa-folder-plus"></i> Category</button>
+              <button class="btn btn-primary" id="btn-add-food-item"><i class="fa-solid fa-plus"></i> Add Menu Item</button>
+            </div>
+          </div>
+          <div class="menu-filters-bar">
+            <div class="category-pills" id="menu-admin-category-pills"></div>
+            <input type="text" id="menu-admin-search" class="form-control max-w-300" placeholder="Filter items by name..." />
+          </div>
+          <div class="items-card-grid" id="menu-items-grid"></div>
+        </section>
+
+        <!-- VIEW: INVOICES HISTORY -->
+        <section id="view-invoices" class="content-view">
+          <div class="view-header">
+            <div>
+              <h3>Tax Invoices & Billing Archive</h3>
+              <p class="text-muted">Export, print, and inspect generated customer bills</p>
+            </div>
+            <div class="view-actions">
+              <input type="text" id="invoice-search-input" class="form-control" placeholder="Search by Invoice # or Customer..." />
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Invoice #</th>
+                  <th>Date & Time</th>
+                  <th>Order #</th>
+                  <th>Customer</th>
+                  <th>Subtotal</th>
+                  <th>Tax</th>
+                  <th>Grand Total</th>
+                  <th>Payment Type</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="invoices-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- VIEW: INVENTORY -->
+        <section id="view-inventory" class="content-view">
+          <div class="view-header">
+            <div>
+              <h3>Raw Materials & Stock Management</h3>
+              <p class="text-muted">Track ingredient thresholds, safety margins, and suppliers</p>
+            </div>
+            <button class="btn btn-primary" id="btn-add-stock-item"><i class="fa-solid fa-plus"></i> Add Ingredient</button>
+          </div>
+          <div class="items-card-grid" id="inventory-cards-grid"></div>
+        </section>
+
+        <!-- VIEW: EMPLOYEES -->
+        <section id="view-employees" class="content-view">
+          <div class="view-header">
+            <div>
+              <h3>Staff Directory & Roles</h3>
+              <p class="text-muted">Manage user profiles, branch assignments, and payroll compensation</p>
+            </div>
+            <button class="btn btn-primary" id="btn-add-employee"><i class="fa-solid fa-user-plus"></i> Add Employee</button>
+          </div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Emp ID</th>
+                  <th>Name & Contact</th>
+                  <th>Designation</th>
+                  <th>Assigned Branch</th>
+                  <th>Salary (Mo.)</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="employees-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- VIEW: CUSTOMERS -->
+        <section id="view-customers" class="content-view">
+          <div class="view-header">
+            <div>
+              <h3>Customer Relationship Management (CRM)</h3>
+              <p class="text-muted">Customer spending patterns, contact info, and loyalty points</p>
+            </div>
+            <button class="btn btn-primary" id="btn-add-customer"><i class="fa-solid fa-plus"></i> New Customer</button>
+          </div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Phone</th>
+                  <th>Email</th>
+                  <th>Orders Count</th>
+                  <th>Total Spent</th>
+                  <th>Loyalty Points</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="customers-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- VIEW: BRANCHES -->
+        <section id="view-branches" class="content-view">
+          <div class="view-header">
+            <div>
+              <h3>Branch Franchise Management</h3>
+              <p class="text-muted">Manage multi-location restaurant outlets and contact telemetry</p>
+            </div>
+            <button class="btn btn-primary" id="btn-add-branch"><i class="fa-solid fa-plus"></i> Register Branch</button>
+          </div>
+          <div class="grid-cards-3" id="branches-cards-container"></div>
+        </section>
+
+        <!-- VIEW: REPORTS & ANALYTICS -->
+        <section id="view-reports" class="content-view">
+          <div class="view-header">
+            <div>
+              <h3>Financial & Sales Analytics</h3>
+              <p class="text-muted">Calculated sales trends, channel splits, and performance indicators</p>
+            </div>
+            <div class="view-actions">
+              <button class="btn btn-outline-secondary" id="btn-refresh-reports"><i class="fa-solid fa-rotate"></i> Refresh</button>
+            </div>
+          </div>
+          <div class="stats-overview-grid" id="reports-kpi-cards"></div>
+          <div class="charts-double-grid">
+            <div class="chart-card">
+              <h5>Revenue Trend Analysis</h5>
+              <div class="chart-wrapper">
+                <canvas id="revenueTrendChart"></canvas>
+              </div>
+            </div>
+            <div class="chart-card">
+              <h5>Revenue by Payment Method</h5>
+              <div class="chart-wrapper">
+                <canvas id="paymentMethodChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: SUBSCRIPTIONS -->
+        <section id="view-subscriptions" class="content-view">
+          <div class="view-header">
+            <div>
+              <h3>SaaS License & Subscription Tier</h3>
+              <p class="text-muted">Subscription status, tenant limits, and tier upgrades</p>
+            </div>
+          </div>
+          <div id="subscription-status-card" class="subscription-banner"></div>
+          <div class="pricing-tiers-grid" id="pricing-tiers-container"></div>
+        </section>
+
+        <!-- VIEW: SETTINGS -->
+        <section id="view-settings" class="content-view">
+          <div class="view-header">
+            <div>
+              <h3>System Settings</h3>
+              <p class="text-muted">Configure tax calculation variables, currency, and store metadata</p>
+            </div>
+          </div>
+          <div class="settings-form-wrapper">
+            <form id="system-settings-form">
+              <div class="card p-4 mb-4">
+                <h5 class="mb-3">Restaurant Profile & Header Information</h5>
+                <div class="grid-form-2">
+                  <div class="form-group">
+                    <label for="setting-restaurant-name">Restaurant Legal Name</label>
+                    <input type="text" id="setting-restaurant-name" class="form-control" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="setting-phone">Contact Phone</label>
+                    <input type="text" id="setting-phone" class="form-control" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="setting-email">Contact Email</label>
+                    <input type="email" id="setting-email" class="form-control" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="setting-address">Physical Address</label>
+                    <input type="text" id="setting-address" class="form-control" required />
+                  </div>
+                </div>
+              </div>
+
+              <div class="card p-4 mb-4">
+                <h5 class="mb-3">Tax & Financial Calculation Parameters</h5>
+                <div class="grid-form-2">
+                  <div class="form-group">
+                    <label for="setting-currency">Currency Symbol</label>
+                    <input type="text" id="setting-currency" class="form-control" value="$" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="setting-tax-rate">Tax Rate (%)</label>
+                    <input type="number" step="0.1" id="setting-tax-rate" class="form-control" value="8.5" required />
+                  </div>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary">Save System Settings</button>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODALS -->
+  <div id="checkout-modal" class="modal-backdrop hidden">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h5>Payment & Bill Generation</h5>
+        <button type="button" class="modal-close-btn" data-close-modal="checkout-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="checkout-summary-card">
+          <div class="d-flex justify-between">
+            <span>Bill Amount to Pay:</span>
+            <span class="fw-bold fs-lg text-accent" id="modal-checkout-total">$0.00</span>
+          </div>
+        </div>
+
+        <div class="form-group mt-3">
+          <label class="form-label">Select Payment Method</label>
+          <div class="payment-method-selector">
+            <button type="button" class="payment-method-card active" data-method="CASH">
+              <i class="fa-solid fa-money-bill-wave"></i>
+              <span>Cash</span>
+            </button>
+            <button type="button" class="payment-method-card" data-method="UPI">
+              <i class="fa-solid fa-qrcode"></i>
+              <span>UPI / QR</span>
+            </button>
+            <button type="button" class="payment-method-card" data-method="CARD">
+              <i class="fa-solid fa-credit-card"></i>
+              <span>Card</span>
+            </button>
+            <button type="button" class="payment-method-card" data-method="SPLIT">
+              <i class="fa-solid fa-arrows-split-up-and-left"></i>
+              <span>Split</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="split-payment-fields" class="split-payment-container hidden">
+          <div class="grid-form-2">
+            <div class="form-group">
+              <label>Cash Amount</label>
+              <input type="number" id="split-cash-amount" class="form-control" value="0" min="0" step="0.01" />
+            </div>
+            <div class="form-group">
+              <label>Digital (Card / UPI) Amount</label>
+              <input type="number" id="split-digital-amount" class="form-control" value="0" min="0" step="0.01" />
+            </div>
+          </div>
+          <div class="split-balance-msg" id="split-validation-msg">Split amounts must equal total.</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-close-modal="checkout-modal">Cancel</button>
+        <button type="button" class="btn btn-primary" id="btn-confirm-payment-complete">
+          <i class="fa-solid fa-receipt"></i> Authorize & Print Invoice
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="menu-modal" class="modal-backdrop hidden">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h5 id="menu-modal-title">Add Menu Item</h5>
+        <button type="button" class="modal-close-btn" data-close-modal="menu-modal">&times;</button>
+      </div>
+      <form id="menu-item-form">
+        <div class="modal-body">
+          <input type="hidden" id="menu-item-id" />
+          <div class="form-group">
+            <label for="menu-item-name">Dish Name</label>
+            <input type="text" id="menu-item-name" class="form-control" placeholder="e.g., Artisanal Margherita Pizza" required />
+          </div>
+          <div class="grid-form-2">
+            <div class="form-group">
+              <label for="menu-item-category">Category</label>
+              <select id="menu-item-category" class="form-control" required></select>
+            </div>
+            <div class="form-group">
+              <label for="menu-item-price">Base Price</label>
+              <input type="number" step="0.01" id="menu-item-price" class="form-control" placeholder="0.00" required />
+            </div>
+          </div>
+          <div class="grid-form-2">
+            <div class="form-group">
+              <label for="menu-item-tag">Dietary Tag</label>
+              <select id="menu-item-tag" class="form-control">
+                <option value="VEG">Vegetarian</option>
+                <option value="NON_VEG">Non-Vegetarian</option>
+                <option value="VEGAN">Vegan</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="menu-item-image">Image URL</label>
+              <input type="text" id="menu-item-image" class="form-control" placeholder="images/item.jpg or https://..." />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="menu-item-desc">Description</label>
+            <textarea id="menu-item-desc" class="form-control" rows="2" placeholder="Ingredients and details..."></textarea>
+          </div>
+          <div class="form-group">
+            <label class="checkbox-container">
+              <input type="checkbox" id="menu-item-available" checked />
+              <span class="checkmark"></span>
+              Item currently available to order
+            </label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-close-modal="menu-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="branch-modal" class="modal-backdrop hidden">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h5 id="branch-modal-title">Register Outlet Branch</h5>
+        <button type="button" class="modal-close-btn" data-close-modal="branch-modal">&times;</button>
+      </div>
+      <form id="branch-form">
+        <div class="modal-body">
+          <input type="hidden" id="branch-id" />
+          <div class="form-group">
+            <label for="branch-name">Branch Name</label>
+            <input type="text" id="branch-name" class="form-control" placeholder="e.g. Waterfront Bistro" required />
+          </div>
+          <div class="form-group">
+            <label for="branch-address">Full Physical Address</label>
+            <input type="text" id="branch-address" class="form-control" placeholder="e.g. 742 Evergreen Terrace" required />
+          </div>
+          <div class="grid-form-2">
+            <div class="form-group">
+              <label for="branch-phone">Contact Phone</label>
+              <input type="text" id="branch-phone" class="form-control" placeholder="+1 555-0199" required />
+            </div>
+            <div class="form-group">
+              <label for="branch-status">Status</label>
+              <select id="branch-status" class="form-control">
+                <option value="ACTIVE">Active Operations</option>
+                <option value="INACTIVE">Temporarily Closed</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-close-modal="branch-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Branch</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="employee-modal" class="modal-backdrop hidden">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h5 id="employee-modal-title">Employee Details</h5>
+        <button type="button" class="modal-close-btn" data-close-modal="employee-modal">&times;</button>
+      </div>
+      <form id="employee-form">
+        <div class="modal-body">
+          <input type="hidden" id="employee-id" />
+          <div class="form-group">
+            <label for="emp-name">Full Name</label>
+            <input type="text" id="emp-name" class="form-control" required />
+          </div>
+          <div class="grid-form-2">
+            <div class="form-group">
+              <label for="emp-email">Email</label>
+              <input type="email" id="emp-email" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label for="emp-phone">Phone</label>
+              <input type="text" id="emp-phone" class="form-control" required />
+            </div>
+          </div>
+          <div class="grid-form-2">
+            <div class="form-group">
+              <label for="emp-role">Designation</label>
+              <select id="emp-role" class="form-control">
+                <option value="Manager">Branch Manager</option>
+                <option value="Head Chef">Head Chef</option>
+                <option value="Line Cook">Line Cook</option>
+                <option value="Cashier">Cashier</option>
+                <option value="Server">Floor Server</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="emp-salary">Monthly Salary</label>
+              <input type="number" id="emp-salary" class="form-control" placeholder="3200" required />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-close-modal="employee-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Employee</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="customer-modal" class="modal-backdrop hidden">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h5 id="customer-modal-title">Customer Profile</h5>
+        <button type="button" class="modal-close-btn" data-close-modal="customer-modal">&times;</button>
+      </div>
+      <form id="customer-form">
+        <div class="modal-body">
+          <input type="hidden" id="customer-id" />
+          <div class="form-group">
+            <label for="cust-name">Full Name</label>
+            <input type="text" id="cust-name" class="form-control" required />
+          </div>
+          <div class="grid-form-2">
+            <div class="form-group">
+              <label for="cust-phone">Phone Number</label>
+              <input type="text" id="cust-phone" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label for="cust-email">Email Address</label>
+              <input type="email" id="cust-email" class="form-control" required />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-close-modal="customer-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Customer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="inventory-modal" class="modal-backdrop hidden">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h5 id="inventory-modal-title">Inventory Stock Item</h5>
+        <button type="button" class="modal-close-btn" data-close-modal="inventory-modal">&times;</button>
+      </div>
+      <form id="inventory-form">
+        <div class="modal-body">
+          <input type="hidden" id="inv-item-id" />
+          <div class="form-group">
+            <label for="inv-name">Ingredient Name</label>
+            <input type="text" id="inv-name" class="form-control" required />
+          </div>
+          <div class="grid-form-3">
+            <div class="form-group">
+              <label for="inv-stock">Current Qty</label>
+              <input type="number" step="0.1" id="inv-stock" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label for="inv-min">Min Threshold</label>
+              <input type="number" step="0.1" id="inv-min" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label for="inv-unit">Unit</label>
+              <select id="inv-unit" class="form-control">
+                <option value="kg">kg</option>
+                <option value="litres">litres</option>
+                <option value="units">units</option>
+                <option value="packets">packets</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="inv-supplier">Supplier Name</label>
+            <input type="text" id="inv-supplier" class="form-control" required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-close-modal="inventory-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Stock Record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PRINT CONTAINER -->
+  <div id="printable-bill" class="printable-bill-wrapper"></div>
+
+  <!-- SCRIPTS -->
+  <script src="js/images.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/pos.js"></script>
+  <script src="js/billing.js"></script>
+  <script src="js/invoices.js"></script>
+  <script src="js/orders.js"></script>
+  <script src="js/kitchen.js"></script>
+  <script src="js/menu.js"></script>
+  <script src="js/inventory.js"></script>
+  <script src="js/employees.js"></script>
+  <script src="js/customers.js"></script>
+  <script src="js/branches.js"></script>
+  <script src="js/reports.js"></script>
+  <script src="js/subscriptions.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

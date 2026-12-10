@@ -1,0 +1,366 @@
+/* ==========================================================================
+   FLUID & ASPECT-RATIO RESPONSIVE SYSTEM
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Ultra-Wide & High-Resolution Displays (>= 1440px)
+   -------------------------------------------------------------------------- */
+@media (min-width: 1440px) {
+  :root {
+    --sidebar-width: 280px;
+  }
+
+  .pos-grid {
+    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  }
+
+  .pos-layout {
+    grid-template-columns: 1fr 420px;
+  }
+
+  .stats-overview-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2. Standard Desktop & Landscape Tablet Breakpoint (<= 1200px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1200px) {
+  :root {
+    --sidebar-width: 240px;
+  }
+
+  .pos-layout {
+    grid-template-columns: 1fr 340px;
+    gap: 1rem;
+  }
+
+  .pricing-tiers-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .grid-cards-3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   3. Tablet & Small Laptop (<= 1024px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1024px) {
+  .pos-layout {
+    grid-template-columns: 1fr;
+    height: auto;
+    min-height: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pos-catalog-panel {
+    max-height: 60vh;
+  }
+
+  .pos-cart-panel {
+    margin-top: 1rem;
+    height: auto;
+    max-height: none;
+  }
+
+  .cart-items-list {
+    max-height: 280px;
+  }
+
+  .charts-double-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-overview-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .global-search-wrapper {
+    width: 220px;
+  }
+
+  .kds-grid {
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4. Mobile Landscape & Tablets in Portrait (<= 768px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  :root {
+    --sidebar-width: 280px;
+    --topbar-height: 60px;
+  }
+
+  /* Off-canvas sidebar */
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    transform: translateX(-100%);
+    box-shadow: none;
+    transition: transform var(--transition-normal);
+  }
+
+  .sidebar.mobile-open {
+    transform: translateX(0);
+    box-shadow: 12px 0 30px rgba(0, 0, 0, 0.45);
+  }
+
+  .sidebar-backdrop {
+    display: block;
+  }
+
+  .sidebar-close-mobile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #sidebar-toggle-btn {
+    display: flex;
+  }
+
+  .main-wrapper {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .topbar {
+    padding: 0 1rem;
+  }
+
+  .global-search-wrapper {
+    display: none;
+  }
+
+  .hide-mobile {
+    display: none !important;
+  }
+
+  .viewport {
+    padding: 1rem 0.75rem calc(1rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Form & Grid collapses */
+  .grid-form-2, 
+  .grid-form-3 {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .pricing-tiers-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .grid-cards-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-overview-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pos-selectors-row {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .pos-grid {
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    gap: 0.75rem;
+  }
+
+  .product-img-wrapper {
+    height: 100px;
+  }
+
+  .payment-method-selector {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .cart-actions-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .view-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .view-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .view-actions input,
+  .view-actions select,
+  .view-actions button {
+    width: 100%;
+  }
+
+  .category-pill {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.75rem;
+  }
+
+  .modal-window {
+    width: 95vw;
+    margin: auto;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   5. Narrow Handhelds & Foldables (<= 480px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 480px) {
+  .pos-filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .pos-type-toggle {
+    width: 100%;
+    display: flex;
+  }
+
+  .pos-type-btn {
+    flex: 1;
+    text-align: center;
+  }
+
+  .pos-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .product-content {
+    padding: 0.55rem;
+  }
+
+  .product-name {
+    font-size: 0.8125rem;
+  }
+
+  .product-desc {
+    display: none;
+  }
+
+  .notification-panel {
+    width: calc(100vw - 2rem);
+    right: -50px;
+  }
+
+  .auth-card {
+    padding: 1.5rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   6. Aspect Ratio & Orientation Aware Rules
+   -------------------------------------------------------------------------- */
+/* Ultrawide screens (>= 21:9) */
+@media (min-aspect-ratio: 21/9) {
+  .viewport {
+    max-width: 1920px;
+    margin: 0 auto;
+    width: 100%;
+  }
+}
+
+/* Square or tall aspect ratios (e.g., POS terminal stands, vertical tablets) */
+@media (max-aspect-ratio: 4/3) and (min-width: 769px) {
+  .pos-layout {
+    grid-template-columns: 1fr 320px;
+  }
+
+  .chart-wrapper {
+    height: 220px;
+  }
+}
+
+/* Landscape mode on phones with limited height */
+@media (max-height: 520px) and (orientation: landscape) {
+  .topbar {
+    height: 48px;
+  }
+
+  .viewport {
+    padding-top: 0.5rem;
+  }
+
+  .modal-window {
+    max-height: 94vh;
+  }
+
+  .modal-body {
+    max-height: 55vh;
+  }
+
+  .auth-wrapper {
+    padding: 1rem 0;
+    align-items: flex-start;
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   7. Responsive Product & Item Image Thumbnails
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  .menu-table-thumb {
+    width: 40px;
+    height: 40px;
+  }
+
+  .item-thumb-sm {
+    width: 32px;
+    height: 32px;
+  }
+
+  .order-item-chip {
+    font-size: 0.72rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .item-thumb-xs {
+    width: 20px;
+    height: 20px;
+  }
+
+  .kds-item-with-thumb {
+    gap: 0.5rem;
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   8. Responsive Unified Card Grids (Menu, Inventory, Orders)
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  .items-card-grid {
+    grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+    gap: 0.75rem;
+  }
+
+  .orders-card-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .menu-filters-bar .max-w-300 {
+    max-width: 100%;
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .items-card-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

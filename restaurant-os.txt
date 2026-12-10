@@ -1,0 +1,33 @@
+restaurant-os/
+│
+├── index.html
+│
+├── css/
+│   ├── style.css
+│   ├── dashboard.css
+│   ├── responsive.css
+│   └── print.css
+│
+├── js/
+│   ├── storage.js
+│   ├── auth.js
+│   ├── navigation.js
+│   ├── dashboard.js
+│   ├── pos.js
+│   ├── billing.js
+│   ├── invoices.js
+│   ├── orders.js
+│   ├── kitchen.js
+│   ├── menu.js
+│   ├── inventory.js
+│   ├── employees.js
+│   ├── customers.js
+│   ├── branches.js
+│   ├── reports.js
+│   ├── subscriptions.js
+│   ├── settings.js
+│   └── app.js
+│
+└── assets/
+    ├── images/
+    └── icons/
